@@ -15,21 +15,11 @@ jobs:
           ref: dev
           fetch-depth: 0
 
-      - name: Patch and run TODO synchronization
+      - name: Repair helper and synchronize README
         run: |
           set -euo pipefail
-          python3 - <<'PY'
-          from pathlib import Path
-          import py_compile
-          p = Path(".github/workflows/sync_readme_todos.py")
-          s = p.read_text(encoding="utf-8")
-          bad = 'int(m.group("line")]'
-          good = 'int(m.group("line"))'
-          if bad in s:
-              s = s.replace(bad, good)
-          p.write_text(s, encoding="utf-8")
-          py_compile.compile(str(p), doraise=True)
-          PY
+          sed -i 's/m\.group("line")\]/m.group("line"))/' .github/workflows/sync_readme_todos.py
+          python3 -m py_compile .github/workflows/sync_readme_todos.py
           python3 .github/workflows/sync_readme_todos.py
 
       - name: Commit and push README update
