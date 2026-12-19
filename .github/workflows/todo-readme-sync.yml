@@ -15,8 +15,22 @@ jobs:
           ref: dev
           fetch-depth: 0
 
-      - name: Synchronize complete TODO list
-        run: python3 .github/workflows/sync_readme_todos.py
+      - name: Patch and run TODO synchronization
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          import py_compile
+          p = Path(".github/workflows/sync_readme_todos.py")
+          s = p.read_text(encoding="utf-8")
+          bad = 'int(m.group("line")]'
+          good = 'int(m.group("line"))'
+          if bad in s:
+              s = s.replace(bad, good)
+          p.write_text(s, encoding="utf-8")
+          py_compile.compile(str(p), doraise=True)
+          PY
+          python3 .github/workflows/sync_readme_todos.py
 
       - name: Commit and push README update
         run: |
